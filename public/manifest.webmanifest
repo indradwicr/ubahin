@@ -1,0 +1,9 @@
+{
+  "name": "ubahin — Universal File Converter",
+  "short_name": "ubahin",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#11131d",
+  "theme_color": "#11131d",
+  "description": "Konversi file secara lokal di perangkat."
+}
