@@ -192,7 +192,7 @@ export default function App(){
       </div>}
       {status&&<div className="status"><span className={busy?"spinner":"status-check"}>{busy?"":"✓"}</span>{status}</div>}{error&&<div className="error">{error}</div>}
     </section>
-    <section className="features"><div><span className="feature-icon"><ScanLine/></span><strong>Document Scanner</strong><p>Deteksi sudut dan koreksi perspektif.</p></div><div><span className="feature-icon"><Images/></span><strong>Batch ready</strong><p>Gabungkan banyak gambar ke PDF.</p></div><div><span className="feature-icon"><CheckCircle2/></span><strong>Local processing</strong><p>File tidak diunggah ke server.</p></div></section>
+    <section className="features"><div><span className="feature-icon"><FileImage/></span><strong>Image Tools</strong><p>Konversi format gambar umum belum tersedia di build ini.</p></div><div><span className="feature-icon"><ScanLine/></span><strong>Document Scanner</strong><p>Deteksi sudut dan koreksi perspektif.</p></div><div><span className="feature-icon"><Images/></span><strong>Batch ready</strong><p>Gabungkan banyak gambar ke PDF.</p></div><div><span className="feature-icon"><CheckCircle2/></span><strong>Local processing</strong><p>File tidak diunggah ke server.</p></div></section>
     <footer>ubahin · Satu aplikasi untuk semua kebutuhan file.</footer>
   </main>
 }
