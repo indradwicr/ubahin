@@ -128,7 +128,7 @@ export default function App() {
         canvas.height = Math.ceil(viewport.height);
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Browser tidak dapat membuat canvas.");
-        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+        await page.render({ canvasContext: ctx, viewport }).promise;
         const blob = await new Promise<Blob>((resolve, reject) =>
           canvas.toBlob(b => b ? resolve(b) : reject(new Error("Gagal membuat gambar.")), "image/png")
         );
