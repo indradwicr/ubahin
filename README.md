@@ -30,3 +30,7 @@ npm run build
 ## Scope clarification
 This build includes Document Scanner, Photos to PDF, and PDF to PNG (ZIP).
 It does NOT yet include general image format conversion (JPG/PNG/WEBP), image compression, resize, crop editor, or manual draggable scanner corners.
+
+
+## Scanner repair
+OpenCV initialization now supports both the callback-based OpenCV.js 4.10 runtime and Promise-based package builds. The project pins `@techstark/opencv-js` to `4.10.0-release.1` to keep the runtime/API consistent. The scanner still requires a clear four-edge paper contour for automatic perspective correction; manual draggable corner correction is not included yet.
