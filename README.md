@@ -1,10 +1,11 @@
-# ubahin — Photo ↔ PDF starter
+# ubahin
 
-Starter PWA untuk dua alur:
-- Banyak foto → satu PDF (nama output dapat diatur).
-- PDF → PNG per halaman, dikemas sebagai ZIP (nama output dapat diatur).
+Single PWA starter with three integrated tools:
+- Document Scanner: OpenCV.js quadrilateral detection and perspective correction, scan filters, JPG/PDF output.
+- Photos to PDF: multiple photos to one PDF, reorder and set output name.
+- PDF to Photos: render PDF pages to PNG files in a ZIP.
 
-## Menjalankan di GitHub Codespaces
+## Run in GitHub Codespaces
 
 ```bash
 npm install
@@ -15,13 +16,13 @@ npm run dev
 
 ```bash
 npm run build
-npm run preview
 ```
 
-## Catatan teknis
-- Pemrosesan dilakukan di browser; file tidak dikirim ke server aplikasi.
-- Foto JPG/PNG ditanam langsung ke PDF. Format gambar lain dinormalisasi melalui `createImageBitmap` dan Canvas jika browser mendukungnya.
-- PDF diekspor ke PNG per halaman, lalu dikemas menjadi ZIP.
-- Service worker dasar baru didaftarkan pada production build. Untuk offline penuh, dependency/worker WASM dan asset perlu dimasukkan ke strategi cache dan diuji pada target browser.
-- Ini adalah milestone awal, bukan implementasi seluruh kategori converter pada blueprint.
-- Untuk file besar, penggunaan memori browser dapat tinggi. Uji ukuran maksimum pada perangkat target.
+## Important implementation notes
+- All file processing runs in the browser; no application upload endpoint is used.
+- Scanner auto-detection uses OpenCV.js. It detects the largest four-corner contour; if it cannot find a clear page boundary, it reports an error rather than silently cropping incorrectly.
+- Scanner currently supports auto-detection and perspective correction, but does not yet include draggable manual corner handles.
+- Scan filters: enhanced color, grayscale, and threshold black & white; brightness and contrast are adjustable.
+- iOS saving uses Web Share API when the browser supports sharing files, otherwise falls back to browser download behavior.
+- Offline support is a basic app-shell service worker. OpenCV WASM and PDF.js worker assets require explicit caching/testing before claiming full offline readiness.
+- Large photos/PDFs may use substantial browser memory. Test on target iPhones and Android devices.
