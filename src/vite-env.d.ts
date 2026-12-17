@@ -1,1 +1,1 @@
-/// <reference types="vite/client" />
+/// <reference types="vite/client" />\ndeclare module "@techstark/opencv-js" { const cv: any; export default cv; }\n
