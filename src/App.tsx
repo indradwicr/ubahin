@@ -31,7 +31,7 @@ function loadImage(file:File):Promise<HTMLImageElement>{
 function waitForCv():Promise<any>{
   return new Promise((resolve,reject)=>{
     const started=Date.now();
-    const check=()=>{if(cv && cv.Mat && cv.findContours){resolve(cv);return}if(Date.now()-started>20000){reject(new Error("OpenCV belum siap. Coba muat ulang aplikasi saat online."));return}setTimeout(check,100)};
+    const check=()=>{const runtime=cv as unknown as {Mat?:unknown;findContours?:unknown};if(typeof runtime.Mat==="function" && typeof runtime.findContours==="function"){resolve(cv);return}if(Date.now()-started>20000){reject(new Error("OpenCV belum siap. Coba muat ulang aplikasi saat online."));return}setTimeout(check,100)};
     check();
   });
 }
