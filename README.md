@@ -26,3 +26,7 @@ npm run build
 - iOS saving uses Web Share API when the browser supports sharing files, otherwise falls back to browser download behavior.
 - Offline support is a basic app-shell service worker. OpenCV WASM and PDF.js worker assets require explicit caching/testing before claiming full offline readiness.
 - Large photos/PDFs may use substantial browser memory. Test on target iPhones and Android devices.
+
+## Scope clarification
+This build includes Document Scanner, Photos to PDF, and PDF to PNG (ZIP).
+It does NOT yet include general image format conversion (JPG/PNG/WEBP), image compression, resize, crop editor, or manual draggable scanner corners.
