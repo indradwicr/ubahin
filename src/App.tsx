@@ -29,6 +29,7 @@ export default function App() {
   const [quality, setQuality] = useState("high");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
+  const [readyOutput, setReadyOutput] = useState<{ blob: Blob; name: string } | null>(null);
   const [error, setError] = useState("");
   const [dark, setDark] = useState(true);
   const [dragging, setDragging] = useState(false);
@@ -43,7 +44,7 @@ export default function App() {
       setError("Pilih file gambar yang valid, seperti JPG, PNG, atau WEBP.");
       return;
     }
-    setError("");
+    setError(""); setReadyOutput(null); setProgress("");
     setItems(old => [...old, ...accepted.map(file => ({
       id: crypto.randomUUID(), file, url: URL.createObjectURL(file)
     }))]);
@@ -103,8 +104,8 @@ export default function App() {
       }
       setProgress("Menyimpan PDF…");
       const bytes = await pdf.save();
-      downloadBlob(new Blob([bytes as BlobPart], { type: "application/pdf" }), `${safeBaseName(outputName)}.pdf`);
-      setProgress("Selesai. PDF berhasil dibuat.");
+      setReadyOutput({ blob: new Blob([bytes as BlobPart], { type: "application/pdf" }), name: `${safeBaseName(outputName)}.pdf` });
+      setProgress("PDF selesai dibuat. Tekan Simpan PDF untuk menyimpannya ke perangkat.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Konversi gagal.");
       setProgress("");
@@ -138,24 +139,42 @@ export default function App() {
       }
       setProgress("Mengemas gambar ke ZIP…");
       const zipped = zip.zipSync(entries, { level: 1 });
-      downloadBlob(new Blob([zipped], { type: "application/zip" }), `${safeBaseName(outputName)}_images.zip`);
-      setProgress(`Selesai. ${doc.numPages} halaman diekspor sebagai PNG.`);
+      setReadyOutput({ blob: new Blob([zipped], { type: "application/zip" }), name: `${safeBaseName(outputName)}_images.zip` });
+      setProgress(`Selesai. ${doc.numPages} halaman siap disimpan sebagai ZIP.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Konversi PDF gagal.");
       setProgress("");
     } finally { setBusy(false); }
   }
 
-  function downloadBlob(blob: Blob, name: string) {
-    const url = URL.createObjectURL(blob);
+  async function saveOutput() {
+    if (!readyOutput) return;
+    const file = new File([readyOutput.blob], readyOutput.name, { type: readyOutput.blob.type });
+    try {
+      // On iOS, the native share sheet exposes "Save to Files".
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: readyOutput.name });
+        return;
+      }
+    } catch (e) {
+      // A user-cancelled share sheet should not trigger an unexpected second download.
+      if (e instanceof Error && e.name === "AbortError") return;
+    }
+    // Fallback for browsers without file sharing support.
+    const url = URL.createObjectURL(readyOutput.blob);
     const a = document.createElement("a");
-    a.href = url; a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    a.href = url;
+    a.download = readyOutput.name;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
   function reset() {
     items.forEach(item => URL.revokeObjectURL(item.url));
-    setItems([]); setPdfFile(null); setError(""); setProgress("");
+    setItems([]); setPdfFile(null); setError(""); setProgress(""); setReadyOutput(null);
   }
 
   return (
@@ -209,17 +228,20 @@ export default function App() {
           <div className="section-heading"><div><h2>Pilih file PDF</h2><p>Setiap halaman akan diekspor menjadi satu gambar PNG.</p></div>
             <button className="text-btn" onClick={reset} disabled={!pdfFile}>Bersihkan</button></div>
           <div className="dropzone compact" onClick={() => pdfInput.current?.click()} onDragOver={e => e.preventDefault()}
-            onDrop={e => { e.preventDefault(); const file = e.dataTransfer.files[0]; if (file?.type === "application/pdf") { setPdfFile(file); setOutputName(file.name.replace(/\.pdf$/i, "")); } else setError("Pilih file PDF."); }}>
+            onDrop={e => { e.preventDefault(); const file = e.dataTransfer.files[0]; if (file?.type === "application/pdf") { setPdfFile(file); setReadyOutput(null); setProgress(""); setOutputName(file.name.replace(/\.pdf$/i, "")); } else setError("Pilih file PDF."); }}>
             <div className="upload-icon"><FileText/></div><strong>{pdfFile ? pdfFile.name : "Pilih atau tarik file PDF ke sini"}</strong>
             <span>{pdfFile ? formatBytes(pdfFile.size) : "File PDF saja"}</span>
             <button className="primary-btn small" onClick={e => { e.stopPropagation(); pdfInput.current?.click(); }}>Pilih PDF</button>
-            <input ref={pdfInput} type="file" accept="application/pdf,.pdf" hidden onChange={e => { const file = e.target.files?.[0]; if (file) { setPdfFile(file); setOutputName(file.name.replace(/\.pdf$/i, "")); } }}/>
+            <input ref={pdfInput} type="file" accept="application/pdf,.pdf" hidden onChange={e => { const file = e.target.files?.[0]; if (file) { setPdfFile(file); setReadyOutput(null); setProgress(""); setOutputName(file.name.replace(/\.pdf$/i, "")); } }}/>
           </div>
           <div className="settings single"><div className="field"><label>Nama file hasil (nama ZIP)</label><div className="name-input"><input value={outputName} onChange={e => setOutputName(e.target.value)}/><span>_images.zip</span></div></div></div>
           <button className="primary-btn convert-btn" disabled={busy || !pdfFile} onClick={pdfToImages}>Ekspor ke PNG <ArrowRight size={17}/></button>
         </>}
 
         {(busy || progress) && <div className="status"><div className="spinner"/><span>{progress}</span></div>}
+        {readyOutput && <button className="primary-btn convert-btn" onClick={saveOutput}>
+          <Download size={17}/> Simpan {readyOutput.name.toLowerCase().endsWith(".pdf") ? "PDF" : "ZIP"}
+        </button>}
         {error && <div className="error">{error}</div>}
       </section>
 
